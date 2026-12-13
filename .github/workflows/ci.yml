@@ -27,6 +27,17 @@ jobs:
       - name: Composer validate
         run: composer validate --no-check-publish --strict
 
+      # Independent CI resolution exceptions for pinned Flarum 1.8.19 transitive deps.
+      # Not inherited-as-policy from Live Chat; justified here because this package's
+      # validate job must `composer update` against flarum/core ^1.8.19.
+      # Flysystem 1.x: required by Flarum 1.8.19; ignore only PKSA-w9tt-7782-78jx +
+      # PKSA-pwh8-d4fr-nywn (no Flarum-1.8.19-compatible flysystem upgrade).
+      # Carbon ^2.0: PKSA-4m8w-st5d-6d84 + PKSA-f7y1-63y2-26n7 affect all carbon <=3.15.1;
+      # fix is 3.15.2+ outside ^2.0. Ignore only those two. Do NOT ignore
+      # PKSA-csyb-yc4p-mnbs (fixed in carbon >=2.72.6). Exception ≠ production sign-off.
+      - name: Allow pinned Flarum 1.8.19 transitive advisories (flysystem + unfixed carbon 2.x)
+        run: composer config --global --json policy.advisories.ignore-id '["PKSA-w9tt-7782-78jx","PKSA-pwh8-d4fr-nywn","PKSA-4m8w-st5d-6d84","PKSA-f7y1-63y2-26n7"]'
+
       - name: Install PHP dependencies
         run: composer update --no-interaction --prefer-dist
 
